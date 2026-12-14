@@ -21,14 +21,13 @@ public class DriverMapper implements CommonMapper<DriverRequest , DriverResponse
 
     @Override
     public DriverResponse entidadAResponse(Driver entidad) {
-        String estadoTexto = Boolean.TRUE.equals(entidad.getActive()) ? "Activo" : "Inactivo";
         return entidad == null
                 ? null
                 : new DriverResponse(
                         entidad.getIdDriver(),
                         entidad.getName(),
                         entidad.getLicenseNumber(),
-                        estadoTexto
+                        entidad.getActive()
         );
     }
 }

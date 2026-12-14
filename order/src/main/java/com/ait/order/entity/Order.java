@@ -70,6 +70,9 @@ public class Order {
         if(status == null)
             throw new DatoInvalidoException("El status de la orden es requerido");
 
+        if (!status.puedeCambiar(statusNew))
+            throw new ConflictoException("No se permite cambiar el estado de " + status + " a " + statusNew);
+
         this.status = statusNew;
         this.updatedAt = Instant.now();
     }

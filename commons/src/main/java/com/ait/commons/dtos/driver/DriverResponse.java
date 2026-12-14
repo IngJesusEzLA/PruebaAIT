@@ -16,8 +16,8 @@ public record DriverResponse(
         @Schema(description = "Numero de licencia del conductor", example = "12345678910")
         String licenseNumber,
 
-        @Schema(description = "Estado del conductor", example = "Activo")
-        String active
+        @Schema(description = "Estado del conductor", example = "True")
+        Boolean active
 
 ) {
 }

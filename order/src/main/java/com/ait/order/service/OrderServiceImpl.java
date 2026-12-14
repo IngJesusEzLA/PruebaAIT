@@ -30,6 +30,7 @@ public class OrderServiceImpl implements OrderService{
     private static final Sort MAS_RECIENTES_PRIMERO = Sort.by(Sort.Direction.DESC, "createdAt");
 
     private final OrderRepository orderRepository;
+
     private final OrderMapper orderMapper;
 
     @Override
@@ -83,13 +84,9 @@ public class OrderServiceImpl implements OrderService{
             throw new DatoInvalidoException("La fecha 'desde' no puede ser posterior a 'hasta'");
         }
 
-        if (desde != null && hasta != null && desde.equals(hasta)) {
-            throw new DatoInvalidoException("Las fechas 'desde' y 'hasta' no pueden ser iguales para filtrar un rango");
-        }
+        if (origin != null && origin.isBlank()) origin = null;
 
-        if (destination != null && destination.isBlank()) {
-            throw new DatoInvalidoException("El filtro de destino no puede estar vacío ni contener solo espacios");
-        }
+        if (destination != null && destination.isBlank()) destination = null;
 
         log.info("Buscando órdenes status={} desde={} hasta={} origen={} destino={}",
                 status, desde, hasta, origin, destination);

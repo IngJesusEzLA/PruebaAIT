@@ -1,8 +1,6 @@
 package com.ait.order.controller;
 
 import com.ait.commons.docs.ProblemaDocs;
-import com.ait.commons.dtos.driver.DriverRequest;
-import com.ait.commons.dtos.driver.DriverResponse;
 import com.ait.commons.dtos.order.OrderRequest;
 import com.ait.commons.dtos.order.OrderResponse;
 import com.ait.commons.enums.StatusOrder;
@@ -14,7 +12,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -28,8 +25,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/order")
 @RequiredArgsConstructor
-@Tag(name = "API Order", description = "Métodos para la gestión de ordenes")
-
+@Tag(name = "API Order", description = "Métodos para la gestión de órdenes")
 @ApiResponse(responseCode = "400", description = "Datos o parámetros inválidos",
         content = @Content(mediaType = "application/problem+json",
                 schema = @Schema(implementation = ProblemaDocs.class)))
@@ -37,13 +33,17 @@ import java.util.UUID;
         content = @Content(mediaType = "application/problem+json",
                 schema = @Schema(implementation = ProblemaDocs.class)))
 public class OrderController {
+
     private final OrderService orderService;
 
-    @Operation(summary = "Crear una orden", description = "La orden nace en estado CREATED.")
+    @Operation(summary = "Crear una orden",
+            description = "La orden nace en estado CREATED.")
     @ApiResponse(responseCode = "201", description = "Orden creada")
     @PostMapping
-    public ResponseEntity<OrderResponse> registrar(@Valid @RequestBody OrderRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.create(request));
+    public ResponseEntity<OrderResponse> registrar(
+            @Valid @RequestBody OrderRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(orderService.create(request));
     }
 
     @Operation(summary = "Consultar una orden por ID")
@@ -53,24 +53,35 @@ public class OrderController {
                     schema = @Schema(implementation = ProblemaDocs.class)))
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponse> obtenerPorId(
-            @Parameter(description = "Id de la orden")
-            @PathVariable UUID id
-    ) {
+            @Parameter(description = "UUID de la orden")
+            @PathVariable UUID id) {
         return ResponseEntity.ok(orderService.obtenerPorId(id));
     }
 
-    @GetMapping("/buscar")
-    @Operation(summary = "Buscar órdenes con filtros dinámicos")
-    public ResponseEntity<List<OrderResponse>> buscar(
+    @Operation(summary = "Cambiar el estado de una orden",
+            description = "StatusOrder determina las transiciones permitidas.")
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<OrderResponse> actualizarStatus(
+            @PathVariable UUID id,
+            @Parameter(description = "Nuevo estado válido", example = "IN_TRANSIT")
+            @RequestParam StatusOrder status) {
+        return ResponseEntity.ok(orderService.actualizarStatus(id, status));
+    }
 
+    @Operation(summary = "Buscar órdenes con filtros dinámicos",
+            description = "Todos los filtros son opcionales y se combinan.")
+    @GetMapping("/buscar")
+    public ResponseEntity<List<OrderResponse>> buscar(
             @Parameter(description = "Estado de la orden")
             @RequestParam(required = false) StatusOrder status,
 
-            @Parameter(description = "Creadas desde (instante ISO-8601)", example = "2026-12-01T00:00:00Z")
+            @Parameter(description = "Creadas desde, ISO-8601",
+                    example = "2026-12-01T00:00:00Z")
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
 
-            @Parameter(description = "Creadas hasta (instante ISO-8601)", example = "2026-12-31T23:59:59Z")
+            @Parameter(description = "Creadas hasta; límite exclusivo, ISO-8601",
+                    example = "2026-12-31T23:59:59Z")
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
 
@@ -78,9 +89,7 @@ public class OrderController {
             @RequestParam(required = false) String origin,
 
             @Parameter(description = "Texto contenido en el destino", example = "guada")
-            @RequestParam(required = false) String destination
-    ) {
+            @RequestParam(required = false) String destination) {
         return ResponseEntity.ok(orderService.buscar(status, from, to, origin, destination));
     }
-
 }
