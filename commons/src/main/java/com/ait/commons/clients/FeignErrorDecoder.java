@@ -10,6 +10,6 @@ public class FeignErrorDecoder implements ErrorDecoder {
 
     @Override
     public Exception decode(String methodKey, Response response) {
-        return null;
+        return new ErrorDecoder.Default().decode(methodKey, response);
     }
 }
