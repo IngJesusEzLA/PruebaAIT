@@ -2,7 +2,6 @@ package com.ait.order.specifications;
 
 import com.ait.commons.enums.StatusOrder;
 import com.ait.order.entity.Order;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.Instant;
