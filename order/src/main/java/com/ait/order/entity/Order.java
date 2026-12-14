@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "ORDER")
+@Table(name = "ORDERS")
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
@@ -33,10 +33,10 @@ public class Order {
     @Column (name = "DESTINATION", length = 100, nullable = false)
     private String destination;
 
-    @Column (name = "CREATEDAT", nullable = false, updatable = false)
+    @Column (name = "CREATED_AT", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column (name = "UPDATEDAT", nullable = false)
+    @Column (name = "UPDATED_AT", nullable = false)
     private Instant updatedAt;
 
     public static void validarDatos(String origin, String destination) {
