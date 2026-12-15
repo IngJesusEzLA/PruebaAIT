@@ -22,16 +22,12 @@ spring:
               uri: lb://order
               predicates:
                 - Path=/api/order/**
-              filters:
-                - StripPrefix=2
 
             # ---------- RUTA 2 (opcional): hacia servicio-b ----------
             - id: ruta-driver
               uri: lb://driver
               predicates:
                 - Path=/api/driver/**
-              filters:
-                - StripPrefix=2
 
       #para encender el balanceador de cargas de swagger
     loadbalancer:
@@ -40,6 +36,6 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
   instance:
     prefer-ip-address: true   # Registrarse con la IP y no con el nombre de host

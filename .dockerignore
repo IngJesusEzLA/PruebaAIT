@@ -1,0 +1,7 @@
+**/target
+**/.idea
+**/.maven-repository
+.git
+.env
+.env.*
+!.env.example

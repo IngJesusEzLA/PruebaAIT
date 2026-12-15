@@ -1,0 +1,10 @@
+# Secrets and local-only files
+.env
+.env.*
+!.env.example
+
+# Build output and local tooling
+**/target/
+.maven-repository/
+.idea/
+*.iml
