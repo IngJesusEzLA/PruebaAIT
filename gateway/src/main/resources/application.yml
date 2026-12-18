@@ -1,14 +1,14 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   application:
     name: gateway
-  #security:
-   # oauth2:
-    #  resourceserver:
-     #   jwt:
-      #    jwk-set-uri: http://localhost:9000/oauth2/jwks
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:9000/oauth2/jwks}
   cloud:
     gateway:
       server:
@@ -16,20 +16,20 @@ spring:
           x-forwarded:
             prefix-enabled: true
           routes:
-            # ---------- RUTA 1: hacia servicio-a ----------
-            # El contexto público (/api) lo pone el Gateway; servicio-a solo conoce /saludo
             - id: ruta-order
               uri: lb://order
               predicates:
                 - Path=/api/order/**
+              filters:
+                - StripPrefix=2
 
-            # ---------- RUTA 2 (opcional): hacia servicio-b ----------
             - id: ruta-driver
               uri: lb://driver
               predicates:
                 - Path=/api/driver/**
+              filters:
+                - StripPrefix=2
 
-      #para encender el balanceador de cargas de swagger
     loadbalancer:
       enabled: true
 
@@ -38,4 +38,4 @@ eureka:
     service-url:
       defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka}
   instance:
-    prefer-ip-address: true   # Registrarse con la IP y no con el nombre de host
+    prefer-ip-address: true

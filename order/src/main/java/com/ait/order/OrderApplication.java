@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication(scanBasePackages = {"com.ait.order" , "com.ait.commons"})
-@EnableFeignClients(clients = DriverClient.class)
+@EnableFeignClients(basePackages = "com.ait.commons.clients")
 public class OrderApplication {
 
 	public static void main(String[] args) {

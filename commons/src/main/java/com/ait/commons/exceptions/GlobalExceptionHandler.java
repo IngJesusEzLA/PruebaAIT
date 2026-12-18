@@ -12,13 +12,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.util.List;
 
-/*
-* CONVERTIR ERRORES EN RESPUESTAS
-*
-* EXCEPCIONES PROPIAS
-*
-* @EXCEPTIONHANDLER
- * */
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {

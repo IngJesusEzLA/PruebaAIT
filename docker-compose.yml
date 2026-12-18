@@ -22,8 +22,41 @@ services:
       context: .
       dockerfile: eureka/Dockerfile
     restart: unless-stopped
+    environment:
+      PORT: 8761
     ports:
-      - "8761:8761"
+      - "${EUREKA_PORT:-8761}:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+  auth:
+    build:
+      context: .
+      dockerfile: auth/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 9000
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-logistictransport_db}
+      DB_USER: ${DB_USER:-admin}
+      DB_PASS: ${DB_PASS:?Define DB_PASS en .env}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
+    ports:
+      - "${AUTH_PORT:-9000}:9000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
 
   driver:
     build:
@@ -36,13 +69,16 @@ services:
       DB_USER: ${DB_USER:-admin}
       DB_PASS: ${DB_PASS:?Define DB_PASS en .env}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://auth:9000
     ports:
       - "${DRIVER_PORT:-8082}:8082"
     depends_on:
       postgres:
         condition: service_healthy
       eureka:
-        condition: service_started
+        condition: service_healthy
+      auth:
+        condition: service_healthy
 
   order:
     build:
@@ -55,13 +91,16 @@ services:
       DB_USER: ${DB_USER:-admin}
       DB_PASS: ${DB_PASS:?Define DB_PASS en .env}
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://auth:9000
     ports:
       - "${ORDER_PORT:-8081}:8081"
     depends_on:
       postgres:
         condition: service_healthy
       eureka:
-        condition: service_started
+        condition: service_healthy
+      auth:
+        condition: service_healthy
       driver:
         condition: service_started
 
@@ -71,12 +110,17 @@ services:
       dockerfile: gateway/Dockerfile
     restart: unless-stopped
     environment:
+      PORT: 8080
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://auth:9000
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://auth:9000/oauth2/jwks
     ports:
-      - "8080:8080"
+      - "${GATEWAY_PORT:-8080}:8080"
     depends_on:
       eureka:
-        condition: service_started
+        condition: service_healthy
+      auth:
+        condition: service_healthy
       order:
         condition: service_started
       driver:
